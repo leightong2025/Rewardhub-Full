@@ -1,0 +1,162 @@
+=== FILE: frontend/index.html ===
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Reward Hub Full</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app" class="container">
+<header class="header">
+<h1>Reward Hub Full</h1>
+<div class="balance" id="balance">0 pts</div>
+</header>
+<main>
+<section class="card">
+<h2>Login / Register</h2>
+<input id="email" type="email" placeholder="Email" />
+<input id="password" type="password" placeholder="Password" />
+<button id="loginBtn" class="primary">Login</button>
+<button id="registerBtn" class="primary">Register</button>
+</section>
+
+<section class="card">
+<h2>Games</h2>
+<div class="mini-grid">
+<button class="mini" id="scratchBtn">Scratch Card</button>
+<button class="mini" id="spinBtn">Spin Wheel</button>
+<button class="mini" id="quizBtn">Quiz Game</button>
+</div>
+<div id="gameOutput"></div>
+</section>
+
+<section class="card">
+<h2>Cash Out</h2>
+<input id="paypalEmail" type="email" placeholder="PayPal Email" />
+<input id="cashAmt" type="number" placeholder="Amount $" />
+<button id="requestCash" class="primary">Request Cashout</button>
+<ul id="pendingList" class="pending"></ul>
+</section>
+</main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
+
+=== FILE: frontend/style.css ===
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;background:#f6f8fb;color:#0f172a}
+.container{max-width:760px;margin:20px auto;padding:12px}
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 8px}
+.balance{background:#fff;padding:8px 12px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06);font-weight:600}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+.mini-grid{display:flex;gap:8px;flex-wrap:wrap}
+.mini{flex:1;padding:12px;border-radius:10px;border:1px solid #e6eef8;background:#fff;font-weight:600}
+.primary{background:#007aff;color:white;border:none;padding:10px 12px;border-radius:10px;margin-top:6px}
+input{width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid #e6eef8;background:#fbfdff}
+#gameOutput{margin-top:10px;font-weight:600;color:#007aff}
+
+=== FILE: frontend/app.js ===
+const backendURL = 'https://YOUR_BACKEND_URL_HERE'; // replace with your backend URL
+
+// Elements
+const balanceEl = document.getElementById('balance');
+const emailEl = document.getElementById('email');
+const passwordEl = document.getElementById('password');
+const loginBtn = document.getElementById('loginBtn');
+const registerBtn = document.getElementById('registerBtn');
+const scratchBtn = document.getElementById('scratchBtn');
+const spinBtn = document.getElementById('spinBtn');
+const quizBtn = document.getElementById('quizBtn');
+const gameOutput = document.getElementById('gameOutput');
+const paypalEl = document.getElementById('paypalEmail');
+const cashAmtEl = document.getElementById('cashAmt');
+const requestCashBtn = document.getElementById('requestCash');
+const pendingList = document.getElementById('pendingList');
+
+let token = null;
+let points = 0;
+
+function updateBalance(){ balanceEl.textContent = points + ' pts'; }
+
+// Login/Register placeholders
+loginBtn.addEventListener('click',()=>{ alert('Backend login to be implemented'); });
+registerBtn.addEventListener('click',()=>{ alert('Backend register to be implemented'); });
+
+// Cashout placeholder
+requestCashBtn.addEventListener('click',()=>{ 
+  alert('Cashout function to be implemented'); 
+});
+
+// --- Scratch Card Game ---
+scratchBtn.addEventListener('click',()=>{
+  const earned = Math.floor(Math.random()*200000)+50000; // 50K-250K pts
+  points += earned;
+  gameOutput.textContent = `Scratch Card: You earned ${earned} pts!`;
+  updateBalance();
+});
+
+// --- Spin Wheel Game ---
+spinBtn.addEventListener('click',()=>{
+  const prizes = [50000,75000,100000,125000,150000];
+  const earned = prizes[Math.floor(Math.random()*prizes.length)];
+  points += earned;
+  gameOutput.textContent = `Spin Wheel: You won ${earned} pts!`;
+  updateBalance();
+});
+
+// --- Quiz Game ---
+quizBtn.addEventListener('click',()=>{
+  const questions = [
+    {q:"What is 2+2?", a:"4"},
+    {q:"Capital of France?", a:"Paris"},
+    {q:"What color is the sky?", a:"Blue"}
+  ];
+  const rand = questions[Math.floor(Math.random()*questions.length)];
+  const answer = prompt(rand.q);
+  if(answer && answer.toLowerCase() === rand.a.toLowerCase()){
+    const earned = 25000;
+    points += earned;
+    gameOutput.textContent = `Correct! You earned ${earned} pts.`;
+  } else {
+    gameOutput.textContent = `Wrong! No points earned.`;
+  }
+  updateBalance();
+});
+
+updateBalance();
+
+=== FILE: backend/server.js ===
+const express = require('express');
+const cors = require('cors');
+const app = express();
+const PORT = process.env.PORT || 5000;
+app.use(cors());
+app.use(express.json());
+app.get('/',(req,res)=>res.send('Reward Hub Backend running'));
+// Backend logic for auth, points, games, cashouts to be added here
+app.listen(PORT,()=>console.log('Server running on port '+PORT));
+
+=== FILE: backend/package.json ===
+{
+  "name": "rewardhub-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {"start":"node server.js"},
+  "dependencies": {"express":"^4.18.2","cors":"^2.8.5"}
+}
+
+=== FILE: README.md ===
+# Reward Hub Full Web App
+## Frontend
+- Upload `frontend/` folder to GitHub Pages
+- Open `index.html` in browser (iPhone friendly)
+## Backend
+- Deploy `backend/` folder to Render or Railway
+- Set environment variables: MONGO_URI, JWT_SECRET, PAYPAL_CLIENT_ID, PAYPAL_SECRET
+- Replace `backendURL` in `frontend/app.js` with your backend URL
+
+=== FILE: LICENSE ===
+MIT License
+(c) 2025 Reward Hub
